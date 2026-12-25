@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# Group an implementation plan's tasks into waves that can run in parallel.
+#
+# The swarm coordinator must not compute waves by hand: dependency order,
+# file overlap, the concurrency cap and the lacking-fields rule are easy to
+# get subtly wrong in prose, and a wrong wave means two agents editing the
+# same file. This script is the single deterministic source of the grouping.
+#
+# Reads `### Task N:` blocks. Per block it uses the `**Files:**` bullets
+# (`- Create|Modify|Test: `path``) and the `**Depends on:**` line (`none` or
+# `1, 3`). A task lacking either runs alone, in its own wave, after every
+# earlier task; it is printed with a trailing `*`.
+#
+# Rule: a task is eligible once all its dependencies sit in earlier waves.
+# Unplaced tasks are scanned in plan order and added to the current wave if
+# they share no normalized file with it, the wave has fewer than CAP tasks,
+# and neither the task nor a wave member is a lacking-fields task. Paths are
+# normalized by stripping a leading `./` and a trailing `:N-M`.
+#
+# Output: `mode: swarm|sdd`, then one `wave N: ...` line per wave. Mode is
+# swarm iff the plan has at least 4 tasks and some wave holds at least 2.
+#
+# Usage: swarm-waves PLAN_FILE [--cap N]    (N from 1 to 6, default 3)
+set -euo pipefail
+
+die() {
+  echo "swarm-waves: $*" >&2
+  exit 1
+}
+
+plan=""
+cap=3
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --cap)
+      [ $# -ge 2 ] || die "--cap needs a number (cap must be 1 to 6)"
+      cap=$2
+      shift 2
+      ;;
+    -*) die "unknown option: $1" ;;
+    *)
+      [ -z "$plan" ] || die "usage: swarm-waves PLAN_FILE [--cap N]"
+      plan=$1
+      shift
+      ;;
+  esac
+done
+[ -n "$plan" ] || die "usage: swarm-waves PLAN_FILE [--cap N]"
+case "$cap" in
+  [1-6]) ;;
+  *) die "invalid cap '$cap': cap must be a whole number from 1 to 6" ;;
+esac
+[ -f "$plan" ] && [ -r "$plan" ] || die "cannot read plan file: $plan"
+
+# One record per task: N|hasFiles|hasDeps|dep dep|file file
+records=$(tr -d '\r' <"$plan" | awk '
+  function flush() {
+    if (n != "") print n "|" (nfiles > 0) "|" hasdeps "|" deps "|" files
+    n = ""
+  }
+  /^### Task [0-9]+/ {
+    flush()
+    n = $3; sub(/[^0-9].*/, "", n)
+    nfiles = 0; hasdeps = 0; deps = ""; files = ""; infiles = 0
+    next
+  }
+  n == "" { next }
+  /^\*\*Files:\*\*/ { infiles = 1; next }
+  /^\*\*Depends on:\*\*/ {
+    infiles = 0; hasdeps = 1
+    line = $0; sub(/^\*\*Depends on:\*\*/, "", line)
+    deps = ""
+    while (match(line, /[0-9]+/)) {
+      deps = deps (deps == "" ? "" : " ") substr(line, RSTART, RLENGTH)
+      line = substr(line, RSTART + RLENGTH)
+    }
+    next
+  }
+  /^\*\*/ || /^### / { infiles = 0 }
+  infiles && /^- (Create|Modify|Test): *`/ {
+    p = $0; sub(/^[^`]*`/, "", p); sub(/`.*/, "", p)
+    sub(/^\.\//, "", p); sub(/:[0-9]+(-[0-9]+)?$/, "", p)
+    files = files (files == "" ? "" : " ") p
+    nfiles++
+  }
+  END { flush() }
+')
+
+[ -n "$records" ] || die "no '### Task N:' blocks found in $plan"
+
+ids=()      # task numbers in plan order
+lack=()     # indexed by task number: 1 if it lacks Files or Depends on
+depsof=()   # indexed by task number: space-separated dependencies
+filesof=()  # indexed by task number: space-separated normalized files
+while IFS='|' read -r n has_files has_deps deps files; do
+  ids+=("$n")
+  if [ "$has_files" = 1 ] && [ "$has_deps" = 1 ]; then lack[n]=0; else lack[n]=1; fi
+  depsof[n]=$deps
+  filesof[n]=$files
+done <<<"$records"
+
+# A task lacking fields depends on every earlier task; validate real deps.
+for n in "${ids[@]}"; do
+  if [ "${lack[n]}" = 1 ]; then
+    all=""
+    for m in "${ids[@]}"; do
+      [ "$m" = "$n" ] && break
+      all="$all $m"
+    done
+    depsof[n]="${depsof[n]}$all"
+  fi
+  for d in ${depsof[n]}; do
+    found=0
+    for m in "${ids[@]}"; do [ "$m" = "$d" ] && found=1; done
+    [ "$found" = 1 ] || die "task $n depends on unknown task $d"
+  done
+done
+
+placed=()   # indexed by task number: wave it was placed in (empty if not yet)
+remaining=${#ids[@]}
+wave=0
+waves=()
+starred=0
+biggest=0
+while [ "$remaining" -gt 0 ]; do
+  wave=$((wave + 1))
+  members=()
+  used=" "
+  has_lack=0
+  for n in "${ids[@]}"; do
+    [ -z "${placed[n]:-}" ] || continue
+    [ "${#members[@]}" -lt "$cap" ] || break
+    ready=1
+    for d in ${depsof[n]}; do
+      if [ -z "${placed[d]:-}" ] || [ "${placed[d]}" -ge "$wave" ]; then ready=0; fi
+    done
+    [ "$ready" = 1 ] || continue
+    if [ "${lack[n]}" = 1 ]; then
+      [ "${#members[@]}" -eq 0 ] || continue
+    elif [ "$has_lack" = 1 ]; then
+      continue
+    fi
+    clash=0
+    for f in ${filesof[n]}; do
+      case "$used" in *" $f "*) clash=1 ;; esac
+    done
+    [ "$clash" = 0 ] || continue
+    members+=("$n")
+    placed[n]=$wave
+    [ "${lack[n]}" = 0 ] || has_lack=1
+    for f in ${filesof[n]}; do used="$used$f "; done
+  done
+  if [ "${#members[@]}" -eq 0 ]; then
+    stuck=""
+    for n in "${ids[@]}"; do [ -n "${placed[n]:-}" ] || stuck="$stuck $n"; done
+    die "dependency cycle among tasks:$stuck"
+  fi
+  line="wave $wave:"
+  for n in "${members[@]}"; do
+    if [ "${lack[n]}" = 1 ]; then
+      line="$line $n*"
+      starred=1
+    else
+      line="$line $n"
+    fi
+  done
+  waves+=("$line")
+  [ "${#members[@]}" -le "$biggest" ] || biggest=${#members[@]}
+  remaining=$((remaining - ${#members[@]}))
+done
+
+if [ "${#ids[@]}" -ge 4 ] && [ "$biggest" -ge 2 ]; then echo "mode: swarm"; else echo "mode: sdd"; fi
+printf '%s\n' "${waves[@]}"
+[ "$starred" = 0 ] || echo "* = missing Files or Depends on; ran alone"

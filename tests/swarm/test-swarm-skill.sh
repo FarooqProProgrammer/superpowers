@@ -64,6 +64,11 @@ has "$REFS/concurrency.md" "cost" "concurrency.md has 'cost'"
 has "$REFS/merging.md" "plan order" "merging.md has 'plan order'"
 has "$REFS/merging.md" "never resolve" "merging.md has 'never resolve'"
 
+has "$SKILL" "git status" "SKILL.md inspects worktree before removing"
+has "$SKILL" "commits ahead of BASE" "SKILL.md checks commits ahead of BASE"
+has "$SKILL" "never lose work" "SKILL.md protects work on re-dispatch/park"
+has "$SKILL" "overrides SDD's rule against parallel implementers" "SKILL.md reconciles SDD parallel rule"
+
 if find "$SKILL_DIR" -name 'test-*.md' | grep -q .; then fail "no test-*.md under skill"; else pass "no test-*.md under skill"; fi
 
 echo

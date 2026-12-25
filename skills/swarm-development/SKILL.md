@@ -13,6 +13,8 @@ Execute a plan with several implementer agents at once, each in its own git work
 
 This skill builds on SDD and reuses its ledger, `implementer-prompt.md`, `task-reviewer-prompt.md`, `references/fix-loop.md` and `references/final-review.md`. Read SDD's SKILL.md first; this file only says what differs. Same rules apply: continuous execution, rulings not stalls, record everything in the ledger.
 
+**Parallel implementers:** SDD says never to dispatch multiple implementation subagents in parallel. This skill overrides SDD's rule against parallel implementers, and only because each agent has its own worktree and branch, the wave has no file overlap, and merges are serialised.
+
 ## When to Use
 
 Use it for a plan of at least 4 tasks where at least two can run side by side. Do not decide by eye. Run `bash scripts/swarm-waves PLAN_FILE` by its absolute path (it lives in this skill's `scripts/` folder), from the working tree you are executing in. Its first line decides:
@@ -47,9 +49,9 @@ Wave rules and output format: [references/waves.md](references/waves.md).
 
 | Situation | Response |
 |---|---|
-| An agent goes silent | At each bounded wait (see concurrency.md), list your child agents. If it is gone or idle with no report, re-dispatch it once: `swarm-worktree add` refuses an existing worktree, so `remove` it first, then add again. A second silence parks the task. |
+| An agent goes silent | At each bounded wait (see concurrency.md), list your child agents. If it is gone or idle with no report, first inspect its worktree and branch (`git log BASE..HEAD` for commits ahead of BASE, and `git status`). `remove` runs `git worktree remove --force` and deletes the branch, so never lose work: salvage it (commit it, or merge or cherry-pick what is usable) or record it in the ledger before removing. Then re-dispatch once: `swarm-worktree add` refuses an existing worktree, so `remove` it, then add again. A second silence parks the task. |
 | Harness cannot run subagents concurrently | Stop swarming; fall back to superpowers:subagent-driven-development for the rest of the plan. Note it in the ledger. |
-| Task parked or failed | Skip every task that depends on it, directly or not; report them. Independent tasks continue. |
+| Task parked or failed | Before its worktree is removed at wave end, inspect it the same way (commits ahead of BASE, `git status`) and record or salvage the work in the ledger. Skip every task that depends on it, directly or not; report them. Independent tasks continue. |
 | Agent reports a missing package | Follow [references/dependencies.md](references/dependencies.md). Never let the agent install it. |
 | Merge conflict | [references/merging.md](references/merging.md). |
 

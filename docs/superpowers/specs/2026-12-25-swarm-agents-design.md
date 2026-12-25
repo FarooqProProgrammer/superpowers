@@ -24,6 +24,10 @@ no review loop.
 - Same quality bar as SDD: every task gets its own spec-compliance and quality
   review, and the whole branch gets a final review.
 - Safe concurrency: no two live agents ever edit the same working tree.
+- Every agent works in its own separate worktree and never installs
+  dependencies (no `npm install` per worktree): each worktree gets a link to
+  the main checkout's `node_modules`, so a swarm starts instantly and uses no
+  extra disk.
 - Works on Claude Code and Antigravity (`agy`) through the existing
   tool-mapping reference files; degrades to SDD where a harness cannot run
   subagents concurrently.
@@ -46,6 +50,9 @@ no review loop.
 - The coordinator's context filling up with agent output (hand artifacts over
   as files, as SDD already requires).
 - Spawning so many agents that the user's rate limits or cost surprise them.
+- Cleaning up a worktree and deleting the shared `node_modules` along with it.
+- An agent installing packages into the shared `node_modules` while other
+  agents are running their tests against it.
 
 ## Constraints
 
@@ -57,6 +64,14 @@ no review loop.
   extended to emit `Depends on:`; see Parts.)
 - Isolation uses `superpowers:using-git-worktrees`: one worktree and one branch
   per running agent, never the coordinator's tree.
+- Dependencies are shared, not reinstalled: the worktree script links the main
+  checkout's `node_modules` into each worktree (a symlink on Linux/macOS, a
+  directory junction on Windows, which needs no admin rights). Agents are told
+  never to run `npm`/`pnpm`/`yarn`/`bun install` or add packages. A task that
+  needs a package that is not installed stops and reports it; the coordinator
+  installs it once, in the main checkout, between agents or in a first wave,
+  then the agent retries. Removing a worktree removes the link first so the
+  shared directory is never deleted.
 - Concurrency cap: default 3 agents at once, hard maximum 6, settable by the
   user. Only the user can raise it above the default.
 - Windows is a supported platform; scripts follow the repo's existing
@@ -123,7 +138,8 @@ layered on later.
 | Wave planning reference | `skills/swarm-development/references/waves.md` | How to read `Files:`/`Depends on:` and build waves; the ledger table format |
 | Merge reference | `skills/swarm-development/references/merging.md` | Merge order, conflict handling, parking failed tasks |
 | Concurrency reference | `skills/swarm-development/references/concurrency.md` | Cap, background dispatch, bounded waiting, cost note shown to the user before starting |
-| Worktree script | `skills/swarm-development/scripts/swarm-worktree` | Create and remove one worktree and branch per task (bash, with Windows wrapper) |
+| Worktree script | `skills/swarm-development/scripts/swarm-worktree` | Create and remove one worktree and branch per task, linking the shared `node_modules` (and any `--link DIR` the caller names) into it (bash) |
+| Dependencies reference | `skills/swarm-development/references/dependencies.md` | The no-install rule, the line every implementer brief carries, and what the coordinator does when a task needs a new package |
 | Harness mapping | `skills/using-superpowers/references/claude-code-tools.md`, `antigravity-tools.md` | Add "dispatch a background subagent" and "wait for subagents" rows |
 | Plan format | `skills/writing-plans/SKILL.md` | Each task also states `Depends on:` (task numbers or "none"); plan handoff offers swarm as a third execution choice |
 | Routing | `skills/subagent-driven-development/SKILL.md` | One line in "When to Use" pointing to swarm when many tasks are independent |
@@ -162,3 +178,7 @@ can override it.
    implementer, never auto-resolved by the coordinator.
 6. Antigravity gets background dispatch through `invoke_subagent`; the exact
    call shape is for the builder to verify against `agy`.
+7. Only `node_modules` is linked by default; other directories (such as
+   `.venv`) are linked only when the coordinator passes `--link`.
+8. A missing package is installed by the coordinator in the main checkout,
+   never by an agent in its worktree.

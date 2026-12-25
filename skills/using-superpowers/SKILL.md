@@ -40,6 +40,10 @@ When designing, building, reviewing, or polishing any frontend or UI, **always**
 2. Select and load the 1–3 smallest relevant UI skills for the task (route by topic, stack, and specificity).
 3. Follow those loaded UI skills throughout implementation and polish.
 
+### Code Quality Rule
+
+When writing, refactoring, or reviewing production code in any language, **always** invoke `better-code` after process skills (`brainstorming` → `writing-plans`) and before finalizing implementation.
+
 ## Red Flags
 
 These thoughts mean STOP—you're rationalizing:
@@ -60,6 +64,7 @@ These thoughts mean STOP—you're rationalizing:
 | "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
 | "It's too small for a spec and plan" | Always spec, then plan. A tiny change gets a one-line spec. |
 | "It's just a quick UI tweak, I don't need ui-skills" | Any frontend/UI design or edit requires `ui-skills`. Load the relevant 1–3 skills first. |
+| "I already write clean code, I don't need better-code" | Writing, refactoring, or reviewing code always requires `better-code`. Invoke it before finalizing. |
 
 ## Platform Adaptation
 

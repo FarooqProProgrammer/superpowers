@@ -164,6 +164,34 @@ main() {
     [[ "$(cat "$r/vendor/x.txt" 2>/dev/null)" == "vx" ]] && pass remove_keeps_extra_link_source \
         || fail remove_keeps_extra_link_source
 
+
+    # Review fix 1: remove must unlink node_modules even with no manifest.
+    r=$(new_repo repo7)
+    with_node_modules "$r"
+    path=$(in_repo "$r" add p 1 main)
+    rm -f "$r/.superpowers/swarm/p/task-1.links"
+    in_repo "$r" remove p 1
+    if [[ "$(cat "$r/node_modules/pkg/index.js" 2>/dev/null)" == "shared" && ! -e "$path" ]]; then
+        pass remove_without_manifest_keeps_node_modules
+    else
+        fail remove_without_manifest_keeps_node_modules
+    fi
+
+    # Review fix 2: the exclude entry is what keeps status clean when
+    # .gitignore says `node_modules/` (which does not match a link).
+    r=$(new_repo repo8)
+    printf 'node_modules/\n' >"$r/.gitignore"
+    git -C "$r" commit -q -am gi
+    with_node_modules "$r"
+    path=$(in_repo "$r" add p 1 main)
+    local ex
+    ex=$(cd "$path" && p=$(git rev-parse --git-path info/exclude) \
+        && case "$p" in /* | ?:*) echo "$p" ;; *) echo "$PWD/$p" ;; esac)
+    if grep -qxF '/node_modules' "$ex" && [[ -z "$(git -C "$path" status --porcelain)" ]]; then
+        pass add_writes_exclude_entry
+    else
+        fail add_writes_exclude_entry
+    fi
     if [[ $FAILURES -eq 0 ]]; then
         echo "=== All tests passed ==="
     else

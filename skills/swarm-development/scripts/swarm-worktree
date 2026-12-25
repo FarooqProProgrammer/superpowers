@@ -108,8 +108,9 @@ if [ "$cmd" = add ]; then
     # as is a path the worktree already has (it is tracked, not shared).
     [ -d "$root/$name" ] && [ ! -e "$dir/$name" ] || continue
     mkdir -p "$(dirname "$dir/$name")"
-    link_dir "$root/$name" "$dir/$name"
+    # Record first: a link that exists is then always in the manifest.
     echo "$name" >>"$manifest"
+    link_dir "$root/$name" "$dir/$name"
     grep -qxF "/$name" "$exclude" 2>/dev/null || echo "/$name" >>"$exclude"
   done
 
@@ -119,7 +120,7 @@ fi
 
 # remove: links first, then the worktree, then the branch.
 if [ -d "$dir" ]; then
-  names=()
+  names=(node_modules) # always, whatever the manifest says
   [ -f "$manifest" ] && while IFS= read -r line; do
     [ -z "$line" ] || names+=("${line%$'\r'}")
   done <"$manifest"

@@ -21,6 +21,8 @@ This is not negotiable. You cannot rationalize your way out of this.
 
 **Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
 
+**Always spec, then plan.** For any task that creates or changes code, write a spec and get it approved (superpowers:brainstorming), then write a plan (superpowers:writing-plans), and only then implement. This holds for tiny changes and when the user says "just build it". Only a spike the user agreed to is exempt. Bug fixes start with superpowers:systematic-debugging.
+
 Then announce "Using [skill] to [purpose]" and follow the skill exactly. If it has a checklist, create a todo per item.
 
 ## Skill Priority
@@ -48,6 +50,7 @@ These thoughts mean STOP—you're rationalizing:
 | "I'll just do this one thing first" | Check BEFORE doing anything. |
 | "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
 | "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
+| "It's too small for a spec and plan" | Always spec, then plan. A tiny change gets a one-line spec. |
 
 ## Platform Adaptation
 

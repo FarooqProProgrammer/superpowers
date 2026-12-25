@@ -20,34 +20,33 @@ Before you reply, ask yourself: what do I know about what they want, and
 why?
 
 - **Everything that matters is in the request** ("make the icon cornflower
-  blue"). This is a quick, clear task. Do it, and say what you did.
+  blue"). Ask no questions. The spec is one or two lines.
 - **A new standalone thing that fits in one file** (a script, a
   one-off tool), where anything they left out has an obvious default.
-  Build it, and say what you built and which defaults you chose.
-  They'll tell you what to change.
+  Ask no questions. State the defaults you chose in the spec.
 - **Something non-trivial is missing.** Start the conversation.
 
-Before you start implementing, you must, in order:
+**Always spec, then plan.** Whatever the size, you never write product
+code until a spec exists and is approved and a plan exists. No
+exceptions for "quick", "tiny" or "obvious" work, and none for a change
+you could show in a message. In order:
 
 1. Lay out the approaches in a message of their own, and have your
    human partner pick one (see Lay out the approaches).
-2. Write the design doc, short or full (see Size the Work).
-3. Get their approval of that doc.
-4. Invoke the superpowers:writing-plans skill.
+2. Write the spec (the design doc), one line to full (see Size the Work).
+3. Get their approval of the spec.
+4. Invoke the superpowers:writing-plans skill and write the plan.
+5. Only then implement.
 
 If nothing is open when you write your first message and there's one
 sensible way, steps 1 to 3 happen in that message (see Your First
 Message).
 
-If the whole change fits in a message (the actual lines you'd add or
-edit, a fix or a tweak), showing it is the design. Show the change, say
-why this way, and ask for their yes. With their yes, make it, test-first
-where there's behavior to test. There's no design doc and no plan for a
-change you showed whole.
+Bug fixes start with superpowers:systematic-debugging. If the fix turns
+out to change behavior or design, it comes back here for a spec and plan.
 
-Two things aren't implementing: a spike they said yes to (see Spike to
-feel things out), and doing what they asked once they've opted out of
-the questions.
+The only thing that isn't implementing is a spike they said yes to (see
+Spike to feel things out).
 
 ## Look Before You Ask
 
@@ -124,9 +123,10 @@ brainstorming:
   sounds right, say so and I'll run with it." If they say so, that's
   their approval of the approach and the design: write the short design
   doc as you stated it and go on to the plan. If they tell you instead
-  to skip the questions or just build it, this skill is done: state any
-  significant how-it-gets-made choice (platform, language, medium) in
-  one plain line, then do what they asked through the normal workflow.
+  to skip the questions or just build it, stop asking questions but
+  still write the spec and the plan: write the spec from their request,
+  state your calls (platform, language, medium, defaults) in it as
+  yours, show it for their approval, then write the plan.
 
 That's the whole message.
 
@@ -247,7 +247,7 @@ how big the work is in plain words. They can override it.
 
 | Size | The design doc |
 |------|----------------|
-| A change you showed whole | none: the change as shown is the design |
+| A tiny change (one line, a rename, a tweak) | a one- or two-line spec: what changes and why |
 | A small change | a short one: what you already covered together, written down |
 | A project | the full written design (below) |
 
@@ -304,20 +304,20 @@ round of questions the check produces. Without a subagent tool, read the
 document as that builder yourself.
 
 <HARD-GATE>
-Nothing gets built until your human partner approves the design: the
-change itself when you showed it whole, the short design doc for a small
-change, the full one for a project.
+Nothing gets built until your human partner approves the spec (one line
+for a tiny change, a short one for a small change, the full one for a
+project) and the plan is written.
 Building includes writing product code, scaffolding, installing
 dependencies, creating projects, and invoking an implementation skill.
 Reading and exploring are fine.
 
-Two exceptions. If they opted out of the questions, the skill is done
-and the gate goes with it. A spike they said yes to may be built; it
-stays labeled throwaway, and keeping what it produced is a new request
-that comes back through this gate.
+One exception. A spike they said yes to may be built; it stays labeled
+throwaway, and keeping what it produced is a new request that comes back
+through this gate. Opting out of the questions does not lift the gate.
 
-After the design doc is approved, the next step is the plan: invoke
-superpowers:writing-plans and no other skill.
+After the spec is approved, the next step is the plan: invoke
+superpowers:writing-plans and no other skill. Implementation starts
+only after the plan exists.
 </HARD-GATE>
 
 ## Red Flags
@@ -331,6 +331,9 @@ superpowers:writing-plans and no other skill.
 | "I should explain the process first" | Ask your question. The process shows itself. |
 | "They said 'sounds good' to the idea" | Approval covers what you showed them. A design doc you haven't written isn't approved. |
 | "The spike works, I'll keep building on it" | Keeping it is a new request. Back through the gate. |
+| "It's too small for a spec" | Write a one-line spec. Always spec, then plan. |
+| "I can show the change in a message instead" | The message is not the spec. Write the spec, then the plan. |
+| "They said just build it" | Skip the questions, not the spec or the plan. |
 
 ## Visual Companion
 

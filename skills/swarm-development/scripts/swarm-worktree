@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# Create or remove the git worktree one swarm task works in.
+#
+# Each task gets its own worktree and branch so parallel implementers never
+# touch the same files: <repo-root>/.superpowers/swarm/<PLAN_SLUG>/task-<N> on
+# branch swarm/<PLAN_SLUG>/task-<N>. The worktrees live under the git-ignored
+# .superpowers/ directory, not under .git/, because Claude Code treats .git/
+# as protected and denies agent writes there (see sdd-workspace). A
+# self-ignoring .gitignore at .superpowers/swarm/ keeps them out of status.
+#
+# Dependencies are linked, never installed: the worktree gets a link to the
+# main checkout's node_modules (and any --link DIR), so agents start at once,
+# no disk is duplicated, and every agent sees one tree of packages. Links are
+# symlinks, or directory junctions on Windows (cmd //c mklink /J), and each
+# link name is added to the git exclude file so `git status` stays clean.
+# Created links are recorded in task-<N>.links beside the worktree, and
+# `remove` unlinks them BEFORE removing the worktree, so deleting a worktree
+# can never delete the shared directory behind a link.
+#
+# Usage:
+#   swarm-worktree add PLAN_SLUG TASK_N BASE_REF [--link DIR]...
+#   swarm-worktree remove PLAN_SLUG TASK_N
+set -euo pipefail
+
+die() {
+  echo "swarm-worktree: $*" >&2
+  exit 1
+}
+
+usage() {
+  die "usage: swarm-worktree add PLAN_SLUG TASK_N BASE_REF [--link DIR]... | remove PLAN_SLUG TASK_N"
+}
+
+# Native Windows path for cmd.exe (only called where cygpath exists).
+winpath() { cygpath -w "$1"; }
+
+# link_dir TARGET LINK: make LINK point at the directory TARGET.
+link_dir() {
+  if command -v cygpath >/dev/null 2>&1; then
+    MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(winpath "$2")" "$(winpath "$1")" >/dev/null \
+      || die "could not create junction $2"
+  else
+    ln -s "$1" "$2"
+  fi
+}
+
+# unlink_dir LINK: remove only the link, never what it points at.
+unlink_dir() {
+  if command -v cygpath >/dev/null 2>&1; then
+    # Git Bash shows a junction as a symlink, so never rm it: rmdir removes
+    # only the junction (and refuses a real non-empty directory).
+    if [ -e "$1" ] || [ -L "$1" ]; then
+      MSYS_NO_PATHCONV=1 cmd /c rmdir "$(winpath "$1")" >/dev/null || die "could not remove link $1"
+    fi
+  elif [ -L "$1" ]; then
+    rm "$1"
+  fi
+}
+
+[ $# -ge 1 ] || usage
+cmd=$1
+shift
+
+case "$cmd" in
+  add) [ $# -ge 3 ] || usage ;;
+  remove) [ $# -eq 2 ] || usage ;;
+  *) usage ;;
+esac
+slug=$1
+n=$2
+case "$slug" in '' | */* | . | ..) die "bad PLAN_SLUG: $slug" ;; esac
+case "$n" in '' | *[!0-9]*) die "bad TASK_N: $n" ;; esac
+
+toplevel=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git repository"
+root=$(CDPATH='' cd -- "$toplevel" && pwd -P)
+swarm="$root/.superpowers/swarm"
+dir="$swarm/$slug/task-$n"
+manifest="$swarm/$slug/task-$n.links"
+branch="swarm/$slug/task-$n"
+
+if [ "$cmd" = add ]; then
+  base=$3
+  shift 3
+  links=(node_modules)
+  while [ $# -gt 0 ]; do
+    [ "$1" = "--link" ] && [ $# -ge 2 ] || usage
+    links+=("${2%/}")
+    shift 2
+  done
+
+  if [ -e "$dir" ] || git -C "$root" show-ref --verify --quiet "refs/heads/$branch"; then
+    die "task-$n already exists for plan $slug (directory $dir or branch $branch)"
+  fi
+  git -C "$root" rev-parse --verify --quiet "$base^{commit}" >/dev/null \
+    || die "unknown base ref: $base"
+
+  mkdir -p "$swarm/$slug"
+  [ -e "$swarm/.gitignore" ] || printf '*\n' >"$swarm/.gitignore"
+  git -C "$root" worktree add -q -b "$branch" "$dir" "$base" >/dev/null 2>&1 \
+    || die "git worktree add failed for $dir"
+
+  exclude=$(cd "$dir" && p=$(git rev-parse --git-path info/exclude) \
+    && case "$p" in /* | ?:*) echo "$p" ;; *) echo "$PWD/$p" ;; esac)
+  mkdir -p "$(dirname "$exclude")"
+  : >"$manifest"
+  for name in "${links[@]}"; do
+    # Absent sources (no node_modules, mistyped --link) are skipped silently,
+    # as is a path the worktree already has (it is tracked, not shared).
+    [ -d "$root/$name" ] && [ ! -e "$dir/$name" ] || continue
+    mkdir -p "$(dirname "$dir/$name")"
+    link_dir "$root/$name" "$dir/$name"
+    echo "$name" >>"$manifest"
+    grep -qxF "/$name" "$exclude" 2>/dev/null || echo "/$name" >>"$exclude"
+  done
+
+  if command -v cygpath >/dev/null 2>&1; then cygpath -m "$dir"; else echo "$dir"; fi
+  exit 0
+fi
+
+# remove: links first, then the worktree, then the branch.
+if [ -d "$dir" ]; then
+  names=()
+  [ -f "$manifest" ] && while IFS= read -r line; do
+    [ -z "$line" ] || names+=("${line%$'\r'}")
+  done <"$manifest"
+  for name in ${names[@]+"${names[@]}"}; do
+    unlink_dir "$dir/$name"
+  done
+  git -C "$root" worktree remove --force "$dir" >/dev/null 2>&1 || true
+  # Only if git left leftovers; links are already gone, so this is safe.
+  [ ! -d "$dir" ] || rm -rf "$dir"
+fi
+git -C "$root" worktree prune >/dev/null 2>&1 || true
+if git -C "$root" show-ref --verify --quiet "refs/heads/$branch"; then
+  git -C "$root" branch -D "$branch" >/dev/null 2>&1 || true
+fi
+rm -f "$manifest"
+exit 0

@@ -32,6 +32,14 @@ When multiple skills apply, process skills come first — they set the approach,
 - "Let's build X" → superpowers:brainstorming first, then implementation skills.
 - "Fix this bug" → superpowers:systematic-debugging first, then domain skills.
 
+### Frontend / UI Design Rule
+
+When designing, building, reviewing, or polishing any frontend or UI, **always** use **UI Skills** (`https://www.ui-skills.com/`) after process skills (`brainstorming` → `writing-plans`) and before writing UI code:
+
+1. Use the `ui-skills` MCP (`get_skill` with `ibelick/ui-skills-root`, then `list_skills` / `get_skill` as directed), or `npx ui-skills` CLI if MCP is unavailable.
+2. Select and load the 1–3 smallest relevant UI skills for the task (route by topic, stack, and specificity).
+3. Follow those loaded UI skills throughout implementation and polish.
+
 ## Red Flags
 
 These thoughts mean STOP—you're rationalizing:
@@ -51,6 +59,7 @@ These thoughts mean STOP—you're rationalizing:
 | "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
 | "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
 | "It's too small for a spec and plan" | Always spec, then plan. A tiny change gets a one-line spec. |
+| "It's just a quick UI tweak, I don't need ui-skills" | Any frontend/UI design or edit requires `ui-skills`. Load the relevant 1–3 skills first. |
 
 ## Platform Adaptation
 

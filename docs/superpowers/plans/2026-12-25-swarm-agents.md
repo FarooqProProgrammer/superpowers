@@ -20,6 +20,7 @@
 - Every `SKILL.md` stays under 20000 bytes (`tests/skill-size`); no `test-*.md` or `CREATION-LOG.md` under `skills/`.
 - Helper scripts are plain bash run as `bash <absolute path>`, like the SDD scripts. The spec mentions a Windows wrapper; SDD's scripts have none, so this plan follows SDD (author's ruling).
 - Agents never install dependencies. Each worktree links the main checkout's `node_modules` (symlink on Linux/macOS, directory junction on Windows via `cmd //c mklink /J`); only `node_modules` by default, other directories only via `--link DIR`. Implementer briefs forbid `npm`/`pnpm`/`yarn`/`bun install` and adding packages; a missing package is reported to the coordinator, who installs it once in the main checkout.
+- Each swarm agent has its own separate spec and plan: `.superpowers/swarm/<plan-slug>/agents/task-N/spec.md` (coordinator-written slice of the master spec: goal, binding exact values and constraints, interfaces shared with neighbouring tasks, out of scope) and `plan.md` (that task's text, produced with SDD's `task-brief`). Agents read only those two files, never the master spec or plan. They live outside the worktree and are never committed.
 - Removing a worktree removes its links first (`rm` of the symlink, `cmd //c rmdir` of the junction) and only then the worktree, so the shared directory and its contents are never deleted.
 - Any skill text that tells the agent to run a swarm helper by a `scripts/...` path must say "by its absolute path" within three lines.
 
@@ -30,6 +31,7 @@
 - `--cap 0` and `--cap 7` are rejected; the default is 3.
 - Re-dispatching a crashed task: `swarm-worktree add` refuses an existing directory or branch without touching it; `remove` of something absent succeeds quietly.
 - A plan saved with Windows (CRLF) line endings parses identically.
+- An agent spec slice that omits a binding exact value from the master spec, or an agent that is pointed at the master plan instead of its own `plan.md`, defeats the separation: `agent-briefs.md` says to copy values verbatim and the implementer brief names only the two agent files.
 - Removing a worktree whose `node_modules` is a link leaves the main checkout's `node_modules` and its files intact; a repo with no `node_modules` adds a worktree without error and without creating a dangling link.
 
 ---
@@ -145,6 +147,7 @@ git commit -m "feat: add swarm-worktree helper script"
 - Create: `skills/swarm-development/references/merging.md`
 - Create: `skills/swarm-development/references/concurrency.md`
 - Create: `skills/swarm-development/references/dependencies.md`
+- Create: `skills/swarm-development/references/agent-briefs.md`
 - Test: `tests/swarm/test-swarm-skill.sh`
 
 **Interfaces:**
@@ -156,6 +159,7 @@ git commit -m "feat: add swarm-worktree helper script"
   - `SKILL.md` is under 20000 bytes.
   - Every `references/*.md` file linked from `SKILL.md` exists, and the four files above all exist.
   - `dependencies.md` contains `Do not run`, `install`, `node_modules`, and `coordinator`; `SKILL.md` links it and contains `separate worktree`.
+  - `agent-briefs.md` exists, contains `spec.md`, `plan.md`, `task-brief`, `never read the master`, `verbatim`, and `agents/task-`; `SKILL.md` links it and contains `separate spec and plan`.
   - `SKILL.md` contains: `4 tasks`, `swarm-waves`, `swarm-worktree`, `sdd-workspace`, `finishing-a-development-branch`, `fall back to superpowers:subagent-driven-development`, and the phrase `by its absolute path`.
   - `concurrency.md` contains `3` as the default, `6` as the maximum, and the words `cost`.
   - `merging.md` contains `plan order` and `never` next to `resolve`.
@@ -166,9 +170,10 @@ git commit -m "feat: add swarm-worktree helper script"
 Run: `bash tests/swarm/test-swarm-skill.sh`
 Expected: FAIL, `SKILL.md` missing.
 
-- [ ] **Step 3: Write `SKILL.md`.** Frontmatter: `name: swarm-development`; `description: Use when executing an implementation plan of 4 or more tasks where at least two can run at the same time without touching the same files`. Sections, in order: Overview and core principle (parallel implementers in isolated worktrees, same review bar as SDD); When to Use (run `swarm-waves`; its `mode:` line decides; tell the user mode, wave count and agent count first; user may override); Setup (workspace and ledger via SDD's `sdd-workspace`, worktree isolation via `superpowers:using-git-worktrees`, record the wave table in the ledger; each agent gets its own separate worktree from `swarm-worktree add`, and the dependencies rule from `references/dependencies.md` goes into every implementer brief); The Process (the seven spec steps: setup, waves, run a wave, review each task as it finishes, merge, next wave, final review then `superpowers:finishing-a-development-branch`, remove agent worktrees); Failure handling (silent agent: list children at each bounded wait, re-dispatch once, then park; harness cannot run subagents concurrently: fall back to superpowers:subagent-driven-development; failed task: dependents skipped and reported); Red Flags (two agents in one tree, skipping a task review to save time, resolving a merge conflict yourself, computing waves by hand, exceeding the cap). Each script mention says "run it by its absolute path". Link the three references at the step that needs each.
+- [ ] **Step 3: Write `SKILL.md`.** Frontmatter: `name: swarm-development`; `description: Use when executing an implementation plan of 4 or more tasks where at least two can run at the same time without touching the same files`. Sections, in order: Overview and core principle (parallel implementers in isolated worktrees, same review bar as SDD); When to Use (run `swarm-waves`; its `mode:` line decides; tell the user mode, wave count and agent count first; user may override); Setup (workspace and ledger via SDD's `sdd-workspace`, worktree isolation via `superpowers:using-git-worktrees`, record the wave table in the ledger; each agent gets its own separate worktree from `swarm-worktree add` and its own separate spec and plan per `references/agent-briefs.md`, and the dependencies rule from `references/dependencies.md` goes into every implementer brief); The Process (the seven spec steps: setup, waves, run a wave, review each task as it finishes, merge, next wave, final review then `superpowers:finishing-a-development-branch`, remove agent worktrees); Failure handling (silent agent: list children at each bounded wait, re-dispatch once, then park; harness cannot run subagents concurrently: fall back to superpowers:subagent-driven-development; failed task: dependents skipped and reported); Red Flags (two agents in one tree, skipping a task review to save time, resolving a merge conflict yourself, computing waves by hand, exceeding the cap). Each script mention says "run it by its absolute path". Link the three references at the step that needs each.
 
-- [ ] **Step 4: Write the four references.**
+- [ ] **Step 4: Write the five references.**
+  - `agent-briefs.md`: before dispatching each agent the coordinator writes that agent's separate spec and plan under `.superpowers/swarm/<plan-slug>/agents/task-N/`. `plan.md` is the task's text from the master plan, produced by running SDD's `task-brief` by its absolute path. `spec.md` is the coordinator's slice of the master spec: the task's goal, the exact values and constraints that bind it copied verbatim, the interfaces it shares with neighbouring tasks, and what is out of scope. Slices copy, never reinterpret; where the spec is silent the slice says so rather than inventing. The implementer's brief points at those two files only, and the agent never reads the master spec or master plan. Files are outside the worktree, never committed, and deleted with the worktree at cleanup. A task whose reviewer needs the same two files gets the same paths.
   - `dependencies.md`: every agent works in its own separate worktree and the worktree's `node_modules` is a link to the main checkout's; the line that goes in every implementer brief ("Do not run npm, pnpm, yarn or bun install, and do not add packages; `node_modules` here is shared. If the task needs a package that is not installed, stop and report which one."); the coordinator's response to such a report (install once in the main checkout, between agents or in a first wave, then tell the agent to retry); `--link DIR` for other directories such as `.venv`; never delete a linked directory by hand.
   - `waves.md`: the plan fields `swarm-waves` reads, its output format, how to put the wave table in the ledger, and that its output, not your own reading of the plan, is authoritative.
   - `merging.md`: merge one passed task at a time in plan order into the integration branch; on conflict, send the conflict and the integration branch back to that task's implementer, then re-review; a task still failing after SDD's fix-loop cap is parked and its dependents skipped and reported.

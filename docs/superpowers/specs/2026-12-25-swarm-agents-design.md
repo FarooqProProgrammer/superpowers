@@ -24,6 +24,14 @@ no review loop.
 - Same quality bar as SDD: every task gets its own spec-compliance and quality
   review, and the whole branch gets a final review.
 - Safe concurrency: no two live agents ever edit the same working tree.
+- Every swarm agent gets its own separate spec and its own separate plan.
+  Before dispatch the coordinator writes, per task, an agent spec (the slice
+  of the approved spec that task needs: its goal, the exact values and
+  constraints that bind it, the interfaces it shares with neighbouring tasks,
+  and what is out of scope) and an agent plan (that task's full text from the
+  master plan). The agent reads only those two files, never the master spec
+  or master plan, and works from them alone. The master spec and plan stay
+  the authority; the slices copy from them, never reinterpret them.
 - Every agent works in its own separate worktree and never installs
   dependencies (no `npm install` per worktree): each worktree gets a link to
   the main checkout's `node_modules`, so a swarm starts instantly and uses no
@@ -112,8 +120,9 @@ layered on later.
    ready when all its dependencies are merged. Group ready tasks into a wave
    if no two share a file. Tasks that share a file or lack the fields go in
    later waves, or run alone. The wave table goes in the ledger.
-3. **Run a wave.** For each task in the wave, up to the cap: create a
-   worktree and branch off the current integration branch, then dispatch an
+3. **Run a wave.** For each task in the wave, up to the cap: write that
+   agent's separate spec and plan, create a worktree and branch off the
+   current integration branch, then dispatch an
    implementer (SDD's `implementer-prompt.md`) in that worktree, in the
    background. Wait in bounded stretches, as SDD already specifies.
 4. **Review each task as it finishes.** Dispatch SDD's task reviewer on that
@@ -139,6 +148,7 @@ layered on later.
 | Merge reference | `skills/swarm-development/references/merging.md` | Merge order, conflict handling, parking failed tasks |
 | Concurrency reference | `skills/swarm-development/references/concurrency.md` | Cap, background dispatch, bounded waiting, cost note shown to the user before starting |
 | Worktree script | `skills/swarm-development/scripts/swarm-worktree` | Create and remove one worktree and branch per task, linking the shared `node_modules` (and any `--link DIR` the caller names) into it (bash) |
+| Agent briefs reference | `skills/swarm-development/references/agent-briefs.md` | How the coordinator writes each agent's separate spec and plan: where they live (`.superpowers/swarm/<plan-slug>/agents/task-N/spec.md` and `plan.md`, outside the worktree and git-ignored), what the spec slice must contain, how the plan slice is produced (SDD's `task-brief` script), the rule that agents read nothing else, and how the files are cleaned up |
 | Dependencies reference | `skills/swarm-development/references/dependencies.md` | The no-install rule, the line every implementer brief carries, and what the coordinator does when a task needs a new package |
 | Harness mapping | `skills/using-superpowers/references/claude-code-tools.md`, `antigravity-tools.md` | Add "dispatch a background subagent" and "wait for subagents" rows |
 | Plan format | `skills/writing-plans/SKILL.md` | Each task also states `Depends on:` (task numbers or "none"); plan handoff offers swarm as a third execution choice |
@@ -182,3 +192,8 @@ can override it.
    `.venv`) are linked only when the coordinator passes `--link`.
 8. A missing package is installed by the coordinator in the main checkout,
    never by an agent in its worktree.
+9. "Separate spec and plan per agent" means the coordinator writes them as
+   slices of the approved master spec and plan; agents do not run their own
+   brainstorming or planning, which would drift from the approved design.
+10. Per-agent specs and plans live outside the worktree (git-ignored) so they
+    are never committed or merged into the integration branch.

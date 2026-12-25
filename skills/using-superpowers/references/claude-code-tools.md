@@ -27,3 +27,7 @@ reach your human partner, and you relay them, not summarize them.
 
 Do this only for a whole plan. Nesting a single task's dispatch buys
 nothing and adds a seat.
+
+## Background subagents for swarm-development
+
+Dispatch each implementer with the `Agent` tool in the background, so several run at once in their own worktrees. Keep working while they run (review finished tasks, prepare the next wave), and wait in bounded stretches per superpowers:subagent-driven-development rather than blocking on one agent. Fall back to superpowers:subagent-driven-development if the harness cannot run subagents concurrently.

@@ -379,6 +379,7 @@ Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of t
 
 - **Agents:** `code-reviewer` (read-only review), `test-runner` (reports only failures)
 - **Guard hooks:** block `git push --force`, recursive deletes of important folders, and `git add`/`commit` of secret files. A safety net against accidents, not a security boundary.
+- **Spec gate:** file edits to code are blocked until `docs/superpowers/` holds a spec and a plan with open tasks, uncommitted or committed in the last 7 days. Markdown and git-ignored files are exempt; shell writes are not covered. Start with `SUPERPOWERS_SKIP_SPEC_GATE=1` to waive it.
 - **Rules:** `rules/core.md`, loaded at session start
 
 ## Philosophy

@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# PreToolUse(Edit|Write|...): no code changes until a current spec and a plan with open tasks exist.
+# Only file-edit tools are gated; shell commands can still write files.
+set -u
+case "$0" in */*|*\\*) DIR="${0%[/\\]*}" ;; *) DIR="." ;; esac
+. "$DIR/guard-lib"
+
+[[ ${SUPERPOWERS_SKIP_SPEC_GATE:-} == 1 ]] && exit 0
+
+IFS= read -r -d '' input || true
+json_string file_path "$input" || json_string notebook_path "$input" || exit 0
+file=${REPLY//\\//}
+json_string cwd "$input" && cwd=${REPLY//\\//} || cwd=$PWD
+[[ $file == /* || $file == ?:/* ]] || file=$cwd/$file
+
+[[ $file == *.md || $file == */docs/superpowers/* ]] && exit 0
+
+# The project is the git repository holding the file; the folder may not exist yet.
+parent=${file%/*}
+while [[ -n $parent && ! -d $parent ]]; do parent=${parent%/*}; done
+if root=$(git -C "${parent:-/}" rev-parse --show-toplevel 2>/dev/null); then
+  git -C "$root" check-ignore -q -- "$file" 2>/dev/null && exit 0
+  in_git=1
+else
+  [[ $file == "$cwd"/* ]] || exit 0
+  root=$cwd in_git=0
+fi
+
+# Current: uncommitted, or committed in the last 7 days.
+is_current() {
+  if ((in_git)); then
+    [[ -n $(git -C "$root" status --porcelain --untracked-files=all -- "$1" 2>/dev/null) ]] ||
+      [[ -n $(git -C "$root" log -1 --since="7 days ago" --format=%H -- "$1" 2>/dev/null) ]]
+  else
+    [[ -n $(find "$1" -mtime -7 2>/dev/null) ]]
+  fi
+}
+
+spec=0
+for f in "$root"/docs/superpowers/specs/*.md; do
+  [[ -f $f ]] && is_current "$f" && { spec=1; break; }
+done
+plan=0 open='- \[ \]'
+for f in "$root"/docs/superpowers/plans/*.md; do
+  [[ -f $f ]] || continue
+  IFS= read -r -d '' text < "$f" || true
+  [[ $text =~ $open ]] && is_current "$f" && { plan=1; break; }
+done
+((spec && plan)) && exit 0
+
+missing=""
+((spec)) || missing="a current spec in docs/superpowers/specs/"
+((plan)) || missing="${missing:+$missing and }a current plan with open '- [ ]' tasks in docs/superpowers/plans/"
+echo "Blocked by guard-spec: write $missing before changing code (superpowers:brainstorming, then superpowers:writing-plans). Only your human partner can waive this." >&2
+exit 2

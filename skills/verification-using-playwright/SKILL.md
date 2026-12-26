@@ -1,0 +1,59 @@
+---
+name: verification-using-playwright
+description: Use when verifying that a web app change works before calling it done - UI behavior, login and signup flows, forms, protected pages, end-to-end checks in a real browser
+---
+
+# Verification Using Playwright
+
+A web change is verified when a Playwright run drove it in a real browser and you read the result. Every verification creates testing credentials and states them.
+
+## Testing credentials
+
+1. **Create** a dedicated test account with the project's seed script, signup page or test API. Use a `@example.test` email and a random password. If you cannot create one, ask your human partner for a test account.
+2. **Pass** them as `TEST_USER_EMAIL` and `TEST_USER_PASSWORD`. Never write them into code or committed files; a git-ignored `.env.test` is fine.
+3. **Mention** them in your report, every time.
+
+Only local or test environments. Never create accounts on production, and never use or print a real person's or a live service's credentials.
+
+No login in the app? Still report it: "Testing credentials: none, the app has no sign-in."
+
+## Verify
+
+Use the project's Playwright setup if it has one. Otherwise `npm i -D playwright && npx playwright install chromium`, then a script like this:
+
+```js
+// verify.mjs
+import { chromium } from 'playwright';
+const { BASE_URL, TEST_USER_EMAIL, TEST_USER_PASSWORD } = process.env;
+const browser = await chromium.launch();
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+try {
+  await page.goto(`${BASE_URL}/login`);
+  await page.getByLabel('Email').fill(TEST_USER_EMAIL);
+  await page.getByLabel('Password').fill(TEST_USER_PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('heading', { name: 'Dashboard' }).waitFor({ timeout: 10000 });
+  await page.screenshot({ path: 'verify.png', fullPage: true });
+  if (errors.length) throw new Error(errors.join('\n'));
+  console.log('PASS');
+} finally {
+  await browser.close();
+}
+```
+
+Check the behavior you changed, plus one failure case (wrong password, empty field). Wait for visible results, not fixed delays. Look at the screenshot.
+
+## Report
+
+```
+Verification: PASS or FAIL
+Checked: <steps and what was seen>
+Testing credentials: <email> / <password>  (<environment>, how created)
+Screenshot: <path>
+Not checked: <anything skipped>
+```
+
+A run that did not happen is not a PASS. Say what blocked it.

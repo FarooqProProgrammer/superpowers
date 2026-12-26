@@ -46,7 +46,7 @@ Always use superpowers:ui-skills for frontend development, before writing fronte
 
 ## Testing in a Browser
 
-To test a web app or anything else seen in a browser, use superpowers:agent-browser. It adds to superpowers:test-driven-development; it does not replace automated tests.
+To explore a web app or anything else seen in a browser, use superpowers:agent-browser. To verify a change works before calling it done, use superpowers:verification-using-playwright and state the testing credentials. Both add to superpowers:test-driven-development; neither replaces automated tests.
 
 ## Red Flags
 

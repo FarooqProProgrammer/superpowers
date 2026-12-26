@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# PreToolUse(Bash): block force-pushes and recursive deletes of important folders.
+set -u
+case "$0" in */*|*\\*) DIR="${0%[/\\]*}" ;; *) DIR="." ;; esac
+. "$DIR/guard-lib"
+
+check_segment() {
+  while [[ ${1-} == *=* || ${1-} == sudo || ${1-} == command || ${1-} == env ]]; do shift; done
+  local cmd=${1-}; shift || return 0
+  case $cmd in
+    git)
+      while [[ ${1-} == -C || ${1-} == -c ]]; do shift 2 || return 0; done
+      [[ ${1-} == push ]] || return 0
+      shift
+      local a
+      for a in "$@"; do
+        case $a in
+          --force|+*) block "force-push can overwrite remote history (use --force-with-lease)." ;;
+          --*) ;;
+          -*f*) block "force-push can overwrite remote history (use --force-with-lease)." ;;
+        esac
+      done ;;
+    rm)
+      local a recursive=0
+      for a in "$@"; do
+        case $a in --recursive) recursive=1 ;; --*) ;; -*[rR]*) recursive=1 ;; esac
+      done
+      ((recursive)) || return 0
+      for a in "$@"; do
+        [[ $a == / ]] || a=${a%/}
+        case $a in
+          /|'/*'|'~'|'~/*'|'$HOME'|'${HOME}'|'$HOME/*'|.|./\*|..|\*|.git|*/.git|\
+          /bin|/boot|/etc|/home|/lib|/opt|/root|/srv|/usr|/var|/Users|/System|"${HOME:-/nonexistent}")
+            block "recursive delete of '$a'." ;;
+        esac
+      done ;;
+  esac
+}
+
+IFS= read -r -d '' input || true
+json_string command "$input" || exit 0
+each_segment "$REPLY" check_segment
+exit 0

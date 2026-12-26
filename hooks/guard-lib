@@ -1,0 +1,69 @@
+# Shared parsing for the PreToolUse guards. Sourced, not executed. No dependencies.
+# This is a safety net against accidents, not a security boundary.
+
+# json_string KEY JSON -> sets REPLY to the decoded string value of the first KEY.
+json_string() {
+  local re="\"$1\"[[:space:]]*:[[:space:]]*\"(([^\"\\\\]|\\\\.)*)\""
+  REPLY=""
+  [[ $2 =~ $re ]] || return 1
+  local s=${BASH_REMATCH[1]} out="" c i
+  for ((i = 0; i < ${#s}; i++)); do
+    c=${s:i:1}
+    if [[ $c == '\' ]]; then
+      i=$((i + 1)); c=${s:i:1}
+      case $c in n) c=$'\n' ;; t) c=$'\t' ;; r) c=$'\r' ;; esac
+    fi
+    out+=$c
+  done
+  REPLY=$out
+}
+
+# Drop heredoc bodies so their text is not read as commands.
+strip_heredocs() {
+  local line end="" out="" re="<<-?[[:space:]]*[\"']?([A-Za-z_][A-Za-z0-9_]*)"
+  while IFS= read -r line || [[ -n $line ]]; do
+    if [[ -n $end ]]; then
+      local t=${line#"${line%%[![:space:]]*}"}
+      if [[ $t == "$end" || $t == "$end"[!A-Za-z0-9_]* ]]; then out+=${t#"$end"}$'\n'; end=""; fi
+      continue
+    fi
+    [[ $line =~ $re ]] && end=${BASH_REMATCH[1]}
+    out+=$line$'\n'
+  done <<< "$1"
+  REPLY=$out
+}
+
+# each_segment COMMAND FUNC -> calls FUNC with the words of each simple command.
+# Quotes are removed; separators inside quotes do not split.
+each_segment() {
+  strip_heredocs "$1"
+  local s=$REPLY fn=$2 c q="" word="" has=0 i
+  local -a words=()
+  for ((i = 0; i < ${#s}; i++)); do
+    c=${s:i:1}
+    if [[ -n $q ]]; then
+      if [[ $c == "$q" ]]; then q=""
+      elif [[ $c == '\' && $q == '"' ]]; then i=$((i + 1)); word+=${s:i:1}
+      else word+=$c; fi
+      continue
+    fi
+    case $c in
+      \'|\") q=$c; has=1 ;;
+      '\') i=$((i + 1)); word+=${s:i:1}; has=1 ;;
+      ' '|$'\t') ((has)) && words+=("$word"); word=""; has=0 ;;
+      ';'|'&'|'|'|$'\n'|'('|')')
+        ((has)) && words+=("$word"); word=""; has=0
+        ((${#words[@]})) && "$fn" "${words[@]}"
+        words=() ;;
+      *) word+=$c; has=1 ;;
+    esac
+  done
+  ((has)) && words+=("$word")
+  ((${#words[@]})) && "$fn" "${words[@]}"
+  return 0
+}
+
+block() {
+  echo "Blocked by $(basename "$0"): $1 Ask your human partner to run it themselves if it is intended." >&2
+  exit 2
+}

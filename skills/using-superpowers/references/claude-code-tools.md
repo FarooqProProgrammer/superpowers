@@ -28,7 +28,7 @@ reach your human partner, and you relay them, not summarize them.
 Do this only for a whole plan. Nesting a single task's dispatch buys
 nothing and adds a seat.
 
-## Required Claude Code Plugins: Ponytail, Claude SEO, Understand-Anything, Ruflo, Headroom & CLI-Anything
+## Required Claude Code Plugins: Ponytail, Claude SEO, Understand-Anything, Ruflo, Headroom, CLI-Anything, Chrome DevTools MCP, TokenEconomizer & Sequential Thinking MCP
 
 When running on Claude Code, **always** ensure these plugins are installed in your harness:
 
@@ -72,12 +72,26 @@ When running on Claude Code, **always** ensure these plugins are installed in yo
    /plugin marketplace add ChromeDevTools/chrome-devtools-mcp
    /plugin install chrome-devtools-mcp@chrome-devtools-plugins
    ```
+8. **[TokenEconomizer](https://github.com/microsoft/TokenEconomizer)** (experience-driven cost control via micro-skills, tool pruning, and failure-loop intervention across Claude Code, Codex, Copilot CLI, and Pi; requires Python 3.10+):
+   ```bash
+   git clone https://github.com/microsoft/TokenEconomizer.git
+   claude plugin marketplace add "$PWD/TokenEconomizer"
+   claude plugin install tokeneconomizer@tokeneconomizer
+   ```
+9. **[Sequential Thinking MCP](https://mcp.directory/servers/sequential-thinking)** (structured step-by-step reasoning, hypothesis branching, and thought revision for complex problems):
+   ```bash
+   claude mcp add sequential-thinking --scope user npx -y @modelcontextprotocol/server-sequential-thinking
+   ```
 
-## Optional On-Demand Claude Code Plugin: Caveman
+## Optional On-Demand Claude Code Plugins: Caveman & Firecrawl MCP
 
-Install **[Caveman](https://github.com/JuliusBrussee/caveman)** for token-compressed responses, and activate it **only when the user explicitly asks** (e.g., `/caveman`, `/ultracave`, or requesting caveman/terse mode):
-
-```bash
-/plugin marketplace add JuliusBrussee/caveman
-/plugin install caveman@caveman
-```
+1. **[Caveman](https://github.com/JuliusBrussee/caveman)** — token-compressed responses, activated **only when the user explicitly asks** (e.g., `/caveman`, `/ultracave`, or requesting caveman/terse mode):
+   ```bash
+   /plugin marketplace add JuliusBrussee/caveman
+   /plugin install caveman@caveman
+   ```
+2. **[Firecrawl MCP](https://mcp.firecrawl.dev/)** — optional web scraping/crawling/Markdown extraction server; **use first** when connected for web scraping tasks:
+   ```bash
+   claude mcp add --web firecrawl https://mcp.firecrawl.dev/v2/mcp-search
+   # or local stdio with FIRECRAWL_API_KEY: npx -y firecrawl-mcp@latest
+   ```

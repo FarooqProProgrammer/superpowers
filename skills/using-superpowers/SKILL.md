@@ -65,6 +65,14 @@ To explore a web app or anything else seen in a browser, use superpowers:agent-b
 
 When looking up library, framework, or SDK APIs and version-specific docs, **always** use the **Context7** MCP server before guessing from memory.
 
+## Structured Reasoning (Sequential Thinking MCP)
+
+For complex multi-step architecture, debugging, or trade-off analysis, use **[Sequential Thinking MCP](https://mcp.directory/servers/sequential-thinking)** (`npx -y @modelcontextprotocol/server-sequential-thinking`) to break problems into revisable, branchable steps.
+
+## Web Scraping & Research (Firecrawl MCP — Optional, Use First)
+
+When scraping, crawling, or extracting clean Markdown or structured data from web pages, **use Firecrawl MCP first** if connected (optional plugin; fall back to standard web search/fetch if unavailable).
+
 ## Security Review
 
 When auditing code, diffs, auth flows, APIs, or security-sensitive changes, **always** invoke `security-review` (or dispatch `security-reviewer`) to map the attack surface, validate findings, and report concrete fixes.
@@ -94,6 +102,10 @@ Use **[Headroom](https://github.com/headroomlabs-ai/headroom)** (`headroom-ai[al
 - **Claude Code:** `headroom wrap claude`
 - **Any MCP harness:** `headroom mcp install` (or `headroom mcp`)
 - **Any proxy-compatible harness:** `headroom proxy --port 8787`
+
+## Cost & Loop Control (TokenEconomizer)
+
+For experience-driven token cost control (micro-skills from past sessions, tool pruning, and failure-loop intervention) across Claude Code, Codex, Copilot CLI, and Pi, use **[TokenEconomizer](https://github.com/microsoft/TokenEconomizer)** (`git clone https://github.com/microsoft/TokenEconomizer.git`, `claude plugin marketplace add "$PWD/TokenEconomizer"`, `claude plugin install tokeneconomizer@tokeneconomizer`).
 
 ## Software-to-CLI Generation (CLI-Anything)
 

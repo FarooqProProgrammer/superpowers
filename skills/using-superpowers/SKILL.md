@@ -30,6 +30,10 @@ When multiple skills apply, process skills come first — they set the approach,
 - "Let's build X" → superpowers:brainstorming first, then implementation skills.
 - "Fix this bug" → superpowers:systematic-debugging first, then domain skills.
 
+## Testing in a Browser
+
+To test a web app or anything else seen in a browser, use superpowers:agent-browser. It adds to superpowers:test-driven-development; it does not replace automated tests.
+
 ## Red Flags
 
 These thoughts mean STOP—you're rationalizing:

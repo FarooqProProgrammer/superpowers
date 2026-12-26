@@ -342,6 +342,7 @@ Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of t
 ### Skills Library
 
 **Testing**
+- **agent-browser** - Browser testing, by [Vercel Labs](https://github.com/vercel-labs/agent-browser) (Apache 2.0, from commit e461e8e; needs the `agent-browser` CLI: `npm i -g agent-browser && agent-browser install`)
 - **test-driven-development** - RED-GREEN-REFACTOR cycle (includes `writing-good-tests.md` reference)
 
 **Debugging**

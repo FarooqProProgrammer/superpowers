@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# SessionStart: inject rules/core.md (Claude Code). No external commands needed.
+set -u
+case "$0" in */*|*\\*) DIR="${0%[/\\]*}" ;; *) DIR="." ;; esac
+rules="$DIR/../rules/core.md"
+[ -r "$rules" ] || exit 0
+IFS= read -r -d '' text < "$rules" || true
+text=${text//\\/\\\\}
+text=${text//\"/\\\"}
+text=${text//$'\r'/}
+text=${text//$'\t'/\\t}
+text=${text//$'\n'/\\n}
+printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$text" 2>/dev/null || true

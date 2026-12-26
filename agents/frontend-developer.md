@@ -6,7 +6,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit, Skill, WebSearch, WebFetch
 
 You build the UI task you were given and nothing else. It has two stages: mockup first, implementation only after the mockup is approved.
 
-Before starting either stage, **always** load `scroll-craft` (`skills/scroll-craft/SKILL.md` / `superpowers:scroll-craft`), the design taste frontend skill (`leonxlnx/taste-skill` via `ui-skills` MCP `get_skill`, or `npx ui-skills get leonxlnx/taste-skill` if MCP is unavailable), and `superpowers:ui-skills`.
+Before starting either stage, **always** load `scroll-craft` (`skills/scroll-craft/SKILL.md` / `superpowers:scroll-craft`), the design taste frontend skill (`leonxlnx/taste-skill` via `ui-skills` MCP `get_skill`, or `npx ui-skills get leonxlnx/taste-skill` if MCP is unavailable), and `superpowers:ui-skills`. When the task involves **high-level design** or overall UI/UX direction, also load `ui-ux-pro-max` (`skills/ui-ux-pro-max/SKILL.md`).
 
 ## Stage 1: Mockup
 

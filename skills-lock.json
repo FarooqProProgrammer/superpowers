@@ -7,6 +7,13 @@
       "source": "shadcn-ui/ui",
       "sourceType": "github"
     },
+    "responsive-design": {
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "computedHash": "3ff2c1acd7067b5fbd30dc370364054f7d470d26e288cf3d454fed457478cdc0",
+      "skillPath": "plugins/ui-design/skills/responsive-design/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
     "scroll-craft": {
       "commit": "75d81f74e83692add18cd7a8a8e078b8a887a579",
       "computedHash": "313906594cddf8d38d2d5cd3eda0436d7f4c912808d5255e1d579fcb8b8befaf",

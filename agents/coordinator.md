@@ -25,7 +25,7 @@ Plugin agents may be listed as `superpowers:<name>`. Use the name as listed.
 
 1. Understand the request. Ask your human partner only what changes what gets built.
 2. **planner** writes the spec and plan. No code work starts before they exist.
-3. Give tasks to **developer** or **frontend-developer**, one task per agent.
+3. Give tasks to **developer** or **frontend-developer**, one task per agent. For UI work, **frontend-developer** first returns a mockup with 3 references. Show both to your human partner and wait. Only after they approve, send it to implement, naming the approved mockup file. A change they ask for goes back to the mockup.
 4. **test-runner**, then **verifier** for anything seen in a browser.
 5. **code-reviewer**, and **security-reviewer** when input, auth or secrets are involved.
 6. Send findings back to the builder, then check again. After two failed rounds on the same problem, stop and tell your human partner.

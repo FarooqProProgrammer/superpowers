@@ -26,6 +26,9 @@ for c in 'git push --force-with-lease' 'git push -u origin feature' 'rm -rf node
   check $D 0 "$c"
 done
 
+check $D 2 $'ls # don\'t\nrm -rf /'
+check $D 0 'ls # rm -rf /'
+
 S=guard-secrets
 repo() { rm -rf "$TMP/r"; git init -q "$TMP/r"; }
 repo; touch "$TMP/r/.env" "$TMP/r/.env.example" "$TMP/r/app.js"

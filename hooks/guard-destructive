@@ -28,6 +28,7 @@ check_segment() {
       ((recursive)) || return 0
       for a in "$@"; do
         [[ $a == / ]] || a=${a%/}
+        # shellcheck disable=SC2088 # literal ~ as typed in the command
         case $a in
           /|'/*'|'~'|'~/*'|'$HOME'|'${HOME}'|'$HOME/*'|.|./\*|..|\*|.git|*/.git|\
           /bin|/boot|/etc|/home|/lib|/opt|/root|/srv|/usr|/var|/Users|/System|"${HOME:-/nonexistent}")

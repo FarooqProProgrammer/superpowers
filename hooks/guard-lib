@@ -50,6 +50,7 @@ each_segment() {
     case $c in
       \'|\") q=$c; has=1 ;;
       '\') i=$((i + 1)); word+=${s:i:1}; has=1 ;;
+      '#') if ((has)); then word+=$c; else while ((i + 1 < ${#s})) && [[ ${s:i+1:1} != $'\n' ]]; do i=$((i + 1)); done; fi ;;
       ' '|$'\t') ((has)) && words+=("$word"); word=""; has=0 ;;
       ';'|'&'|'|'|$'\n'|'('|')')
         ((has)) && words+=("$word"); word=""; has=0

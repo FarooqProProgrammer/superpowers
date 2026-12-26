@@ -28,7 +28,7 @@ reach your human partner, and you relay them, not summarize them.
 Do this only for a whole plan. Nesting a single task's dispatch buys
 nothing and adds a seat.
 
-## Required Claude Code Plugins: Ponytail & Claude SEO
+## Required Claude Code Plugins: Ponytail, Claude SEO, Understand-Anything, Ruflo, Headroom & CLI-Anything
 
 When running on Claude Code, **always** ensure these plugins are installed in your harness:
 
@@ -42,3 +42,42 @@ When running on Claude Code, **always** ensure these plugins are installed in yo
    /plugin marketplace add AgriciDaniel/claude-seo
    /plugin install claude-seo@agricidaniel-claude-seo
    ```
+3. **[Understand-Anything](https://github.com/KnowifyLab/Understand-Anything)** (interactive codebase knowledge graph for architecture exploration & onboarding via `/understand` and `/understand-chat`):
+   ```bash
+   /plugin marketplace add KnowifyLab/Understand-Anything
+   /plugin install understand-anything
+   ```
+4. **[Ruflo](https://github.com/ruvnet/ruflo)** (multi-agent swarms, vector memory, and background orchestration):
+   ```bash
+   /plugin marketplace add ruvnet/ruflo
+   /plugin install ruflo-core@ruflo
+   /plugin install ruflo-swarm@ruflo
+   /plugin install ruflo-autopilot@ruflo
+   ```
+5. **[Headroom](https://github.com/headroomlabs-ai/headroom)** (default context compression across harnesses via wrapper, MCP, or proxy):
+   ```bash
+   uv tool install "headroom-ai[all]"
+   headroom wrap claude   # or: headroom mcp install / headroom proxy --port 8787
+   ```
+6. **[CLI-Anything](https://github.com/HKUDS/CLI-Anything)** (turns GUI/software codebases into agent-native Click CLIs with stateful REPL, JSON output, and pytest suites via a 7-phase pipeline: Analyze → Design → Implement → Plan Tests → Write Tests → Document → Publish):
+   ```bash
+   /plugin marketplace add HKUDS/CLI-Anything
+   /plugin install cli-anything
+   /reload-plugins
+   ```
+7. **[Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)** (live browser debugging, DOM/console/network inspection, and performance traces):
+   ```bash
+   claude mcp add chrome-devtools --scope user npx chrome-devtools-mcp@latest
+   # or as plugin:
+   /plugin marketplace add ChromeDevTools/chrome-devtools-mcp
+   /plugin install chrome-devtools-mcp@chrome-devtools-plugins
+   ```
+
+## Optional On-Demand Claude Code Plugin: Caveman
+
+Install **[Caveman](https://github.com/JuliusBrussee/caveman)** for token-compressed responses, and activate it **only when the user explicitly asks** (e.g., `/caveman`, `/ultracave`, or requesting caveman/terse mode):
+
+```bash
+/plugin marketplace add JuliusBrussee/caveman
+/plugin install caveman@caveman
+```

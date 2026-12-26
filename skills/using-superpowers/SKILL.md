@@ -42,7 +42,7 @@ This applies to small changes and fixes too: their spec and plan can be a few li
 
 ## Frontend Development
 
-Always use superpowers:ui-skills for frontend development, before writing frontend code. When the user asks for **high-level design** (or UI/UX design systems, visual direction, or full-page UX), also invoke `ui-ux-pro-max` (`nextlevelbuilder/ui-ux-pro-max-skill`).
+Always use superpowers:ui-skills and `hallmark` (`Nutlope/hallmark`) whenever generating or editing UI/design, before writing frontend code. When the user asks for **high-level design** (or UI/UX design systems, visual direction, or full-page UX), also invoke `ui-ux-pro-max` (`nextlevelbuilder/ui-ux-pro-max-skill`).
 
 ## Backend Development (NestJS)
 
@@ -54,7 +54,7 @@ When working on an **Express.js** backend (and only for Express.js projects), **
 
 ## Testing in a Browser
 
-To explore a web app or anything else seen in a browser, use superpowers:agent-browser. To verify a change works before calling it done, use superpowers:verification-using-playwright and state the testing credentials. Both add to superpowers:test-driven-development; neither replaces automated tests.
+To explore a web app or anything else seen in a browser, use superpowers:agent-browser or **[Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)** (`npx -y chrome-devtools-mcp@latest`) for live DOM, console, network, and performance debugging. To verify a change works before calling it done, use superpowers:verification-using-playwright and state the testing credentials. Both add to superpowers:test-driven-development; neither replaces automated tests.
 
 ## Project Rules & Learning
 
@@ -72,6 +72,32 @@ When auditing code, diffs, auth flows, APIs, or security-sensitive changes, **al
 ## SEO & Agent Readiness
 
 When working on SEO, metadata, Schema.org structured data, GEO/AEO, or `llms.txt` audits, use **[Claude SEO](https://github.com/AgriciDaniel/claude-seo)** (`/seo audit`, `/seo setup`, or install via `/plugin marketplace add AgriciDaniel/claude-seo` && `/plugin install claude-seo@agricidaniel-claude-seo`).
+
+## Output Compression (Caveman)
+
+**Only when the user explicitly asks** (e.g., `/caveman`, `/ultracave`, or requesting caveman/terse mode), invoke `caveman` (`JuliusBrussee/caveman`). Do not enable it unprompted.
+
+## Codebase Knowledge Graph (Understand-Anything)
+
+When onboarding to an unfamiliar codebase or mapping architecture/dependencies, use **[Understand-Anything](https://github.com/KnowifyLab/Understand-Anything)** (`/understand`, `/understand-chat`, or install via `/plugin marketplace add KnowifyLab/Understand-Anything` && `/plugin install understand-anything`).
+
+## Multi-Agent Swarms (Ruflo)
+
+For multi-agent swarm orchestration across Claude Code or other harnesses (Codex, Gemini CLI, Antigravity, Hermes):
+- **Claude Code:** Install via `/plugin marketplace add ruvnet/ruflo`, `/plugin install ruflo-core@ruflo`, `/plugin install ruflo-swarm@ruflo`, `/plugin install ruflo-autopilot@ruflo`.
+- **Other harnesses (MCP / CLI):** Run `npx ruflo@latest init wizard` or register the MCP server with `npx ruflo@latest mcp start`.
+
+## Context Compression (Headroom)
+
+Use **[Headroom](https://github.com/headroomlabs-ai/headroom)** (`headroom-ai[all]`) by default across harnesses to compress large tool outputs, logs, and context:
+- **Install:** `uv tool install "headroom-ai[all]"` (or `pip install "headroom-ai[all]"`)
+- **Claude Code:** `headroom wrap claude`
+- **Any MCP harness:** `headroom mcp install` (or `headroom mcp`)
+- **Any proxy-compatible harness:** `headroom proxy --port 8787`
+
+## Software-to-CLI Generation (CLI-Anything)
+
+When turning a desktop/GUI/web software codebase into an agent-native CLI instead of using fragile GUI automation, use **[CLI-Anything](https://github.com/HKUDS/CLI-Anything)** (`/cli-anything /path/to/software-source`). It runs a 7-phase pipeline (Analyze → Design → Implement Click Python CLI with stateful REPL & JSON output → Plan Tests → Write Tests → Document → Publish). Install in Claude Code via `/plugin marketplace add HKUDS/CLI-Anything`, `/plugin install cli-anything`, `/reload-plugins` (or `pip install cli-anything-hub` for pre-built tools).
 
 ## Red Flags
 
@@ -99,7 +125,7 @@ These thoughts mean STOP—you're rationalizing:
 
 If your harness appears here, read its reference file for special instructions:
 
-- Claude Code: `references/claude-code-tools.md` (always ensure `DietrichGebert/ponytail` and `AgriciDaniel/claude-seo` are installed)
+- Claude Code: `references/claude-code-tools.md` (always ensure `DietrichGebert/ponytail`, `AgriciDaniel/claude-seo`, `KnowifyLab/Understand-Anything`, and `ruvnet/ruflo` are installed)
 - Codex: `references/codex-tools.md`
 - Pi: `references/pi-tools.md`
 - Antigravity: `references/antigravity-tools.md`

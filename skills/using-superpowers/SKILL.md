@@ -44,6 +44,14 @@ This applies to small changes and fixes too: their spec and plan can be a few li
 
 Always use superpowers:ui-skills for frontend development, before writing frontend code.
 
+## Backend Development (NestJS)
+
+When working on a **NestJS** backend (and only for NestJS projects), **always** invoke `nestjs-best-practices` before writing or refactoring backend code.
+
+## Backend Development (Express.js)
+
+When working on an **Express.js** backend (and only for Express.js projects), **always** invoke `express-typescript` before writing or refactoring backend code.
+
 ## Testing in a Browser
 
 To explore a web app or anything else seen in a browser, use superpowers:agent-browser. To verify a change works before calling it done, use superpowers:verification-using-playwright and state the testing credentials. Both add to superpowers:test-driven-development; neither replaces automated tests.

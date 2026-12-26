@@ -7,6 +7,29 @@ description: Use when verifying that a web app change works before calling it do
 
 A web change is verified when you drove it in a real browser and read the result: with Claude in Chrome in Claude Code, otherwise with Playwright. Every verification creates testing credentials and states them.
 
+## Record what you find
+
+The next run should not have to search the app again.
+
+**Before testing,** read `e2e/ui-map.md` (or the file of that name in the project's test folder) and reuse its locators and steps.
+
+**After every test,** pass or fail, with either tool:
+
+1. Add or update the map, one section per page:
+
+```markdown
+## Login page (`/login`)
+| Element | Where on the page | Locator | Leads to |
+|---|---|---|---|
+| Email field | centre form, first input | `getByLabel('Email')` | - |
+| Sign in button | under the password field | `getByRole('button', { name: 'Sign in' })` | `/dashboard` |
+```
+
+2. Save the Playwright script as `e2e/verify-<feature>.mjs` so it can be run again. For a Chrome run, write the steps under the map's page section.
+3. Commit both with the change. Never put credentials in them.
+
+Record only what you saw working. If a saved locator no longer matches, fix the entry. Keep the plan's verification task unticked until the script and map are saved.
+
 ## Which browser tool
 
 - **Claude Code with Claude in Chrome connected** (`mcp__claude-in-chrome__*` tools are available): use Claude in Chrome. It drives your human partner's real Chrome.
@@ -61,6 +84,7 @@ Tool: Claude in Chrome or Playwright
 Checked: <steps and what was seen>
 Testing credentials: <email> / <password>  (<environment>, how created)
 Screenshot: <path>
+Recorded: <map and script files updated>
 Not checked: <anything skipped>
 ```
 

@@ -30,6 +30,16 @@ When multiple skills apply, process skills come first — they set the approach,
 - "Let's build X" → superpowers:brainstorming first, then implementation skills.
 - "Fix this bug" → superpowers:systematic-debugging first, then domain skills.
 
+## Spec, Plan and Tasks First
+
+Do not write or change code until all three exist:
+
+1. **Spec** - what and why, in `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` (superpowers:brainstorming)
+2. **Plan** - how, in `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` (superpowers:writing-plans)
+3. **Tasks** - the plan's `- [ ]` task list, also entered in your todo tool if you have one
+
+This applies to small changes and fixes too: their spec and plan can be a few lines each, but they are written down first. It overrides any shortcut in another skill that skips a document. Reading, searching and answering questions need none of the three. Only your human partner can waive it.
+
 ## Testing in a Browser
 
 To test a web app or anything else seen in a browser, use superpowers:agent-browser. It adds to superpowers:test-driven-development; it does not replace automated tests.

@@ -57,6 +57,10 @@ To explore a web app or anything else seen in a browser, use superpowers:agent-b
 
 When looking up library, framework, or SDK APIs and version-specific docs, **always** use the **Context7** MCP server before guessing from memory.
 
+## Security Review
+
+When auditing code, diffs, auth flows, APIs, or security-sensitive changes, **always** invoke `security-review` (or dispatch `security-reviewer`) to map the attack surface, validate findings, and report concrete fixes.
+
 ## Red Flags
 
 These thoughts mean STOP—you're rationalizing:
@@ -77,6 +81,7 @@ These thoughts mean STOP—you're rationalizing:
 | "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
 | "Updating one instruction file is enough" | Always use `setup-project-rules` first and at task end to keep `GEMINI.md`, `AGENTS.md`, and `CLAUDE.md` created and synced. |
 | "I remember this library's API" | APIs change across versions. Query Context7 for up-to-date docs first. |
+| "This change is small, skip security review" | Auth, API, or input-handling changes require `security-review` before shipping. |
 
 ## Platform Adaptation
 

@@ -1,5 +1,26 @@
 {
   "skills": {
+    "migrate-radix-to-base": {
+      "commit": "7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
+      "computedHash": "7644de21e9aa533904def58c30f809ae6574c3cabc6396ab8b03dee751e8ffbe",
+      "skillPath": "skills/migrate-radix-to-base/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "scroll-craft": {
+      "commit": "75d81f74e83692add18cd7a8a8e078b8a887a579",
+      "computedHash": "313906594cddf8d38d2d5cd3eda0436d7f4c912808d5255e1d579fcb8b8befaf",
+      "skillPath": "plugins/nateherk-design/skills/scroll-craft/SKILL.md",
+      "source": "nateherkai/scroll-craft",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
     "vercel-react-best-practices": {
       "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",

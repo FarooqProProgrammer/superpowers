@@ -203,6 +203,13 @@
       "source": "phuryn/pm-skills",
       "sourceType": "github"
     },
+    "create-readme": {
+      "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+      "computedHash": "59e7a20cc6e183f31c0161a619b66f96d05656378c1cef886522b6845d33c953",
+      "skillPath": "skills/create-readme/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
     "customer-journey-map": {
       "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
       "computedHash": "244a437d0ebc9df232f709686e647e38b19620735e608995d15dd2dac8483bf2",

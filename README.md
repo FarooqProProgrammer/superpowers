@@ -363,7 +363,7 @@ Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of t
 - **subagent-driven-development** - Fast iteration with single-pass task review (spec compliance + code quality)
 
 **Design**
-- **dashboard-design** - Dashboard UI for web and SwiftUI, by [Otabek Abdiraimov](https://github.com/abdiraimov-otabek/dashboard-design-skill) (MIT, copied from commit 16253ae)
+- **dashboard-design** - Dashboard UI for web and SwiftUI, by [Otabek Abdiraimov](https://github.com/abdiraimov-otabek/dashboard-design-skill) (MIT, from commit 16253ae, with its promotional sign-off removed)
 
 **Security**
 - **security-review** - Trace untrusted input, access control and secrets

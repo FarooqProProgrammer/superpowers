@@ -364,6 +364,7 @@ Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of t
 - **subagent-driven-development** - Fast iteration with single-pass task review (spec compliance + code quality)
 
 **Design**
+- **ui-skills** - Always used for frontend work; loads UI skills through [`npx ui-skills`](https://github.com/ibelick/ui-skills)
 - **always-use-shadcn** - React UI components come from shadcn/ui
 - **dashboard-design** - Dashboard UI for web and SwiftUI, by [Otabek Abdiraimov](https://github.com/abdiraimov-otabek/dashboard-design-skill) (MIT, from commit 16253ae, with its promotional sign-off removed)
 

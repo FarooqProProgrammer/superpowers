@@ -40,6 +40,10 @@ Do not write or change code until all three exist:
 
 This applies to small changes and fixes too: their spec and plan can be a few lines each, but they are written down first. It overrides any shortcut in another skill that skips a document. Reading, searching and answering questions need none of the three. Only your human partner can waive it.
 
+## Frontend Development
+
+Always use superpowers:ui-skills for frontend development, before writing frontend code.
+
 ## Testing in a Browser
 
 To test a web app or anything else seen in a browser, use superpowers:agent-browser. It adds to superpowers:test-driven-development; it does not replace automated tests.

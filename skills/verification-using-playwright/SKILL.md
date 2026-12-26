@@ -5,7 +5,14 @@ description: Use when verifying that a web app change works before calling it do
 
 # Verification Using Playwright
 
-A web change is verified when a Playwright run drove it in a real browser and you read the result. Every verification creates testing credentials and states them.
+A web change is verified when you drove it in a real browser and read the result: with Claude in Chrome in Claude Code, otherwise with Playwright. Every verification creates testing credentials and states them.
+
+## Which browser tool
+
+- **Claude Code with Claude in Chrome connected** (`mcp__claude-in-chrome__*` tools are available): use Claude in Chrome. It drives your human partner's real Chrome.
+- **Anything else**, including Claude Code without it: use Playwright. If you are in Claude Code, mention that `claude --chrome` or `/chrome` connects it.
+
+In Chrome, open a new tab and sign in only with the test account. If the site is already signed in as someone else, or the tool will not type the password, ask your human partner to sign in with the test account, or use Playwright. Check the console and take a screenshot, as below.
 
 ## Testing credentials
 
@@ -17,7 +24,7 @@ Only local or test environments. Never create accounts on production, and never 
 
 No login in the app? Still report it: "Testing credentials: none, the app has no sign-in."
 
-## Verify
+## Verify with Playwright
 
 Use the project's Playwright setup if it has one. Otherwise `npm i -D playwright && npx playwright install chromium`, then a script like this:
 
@@ -44,12 +51,13 @@ try {
 }
 ```
 
-Check the behavior you changed, plus one failure case (wrong password, empty field). Wait for visible results, not fixed delays. Look at the screenshot.
+With either tool, check the behavior you changed, plus one failure case (wrong password, empty field). Wait for visible results, not fixed delays. Look at the screenshot.
 
 ## Report
 
 ```
 Verification: PASS or FAIL
+Tool: Claude in Chrome or Playwright
 Checked: <steps and what was seen>
 Testing credentials: <email> / <password>  (<environment>, how created)
 Screenshot: <path>

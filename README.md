@@ -371,6 +371,7 @@ Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of t
 - **security-review** - Trace untrusted input, access control and secrets
 
 **Meta**
+- **find-skills** - Find and install new skills, by [Vercel Labs](https://github.com/vercel-labs/skills) (MIT, from commit cf40f6e)
 - **writing-skills** - Create new skills following best practices (includes testing methodology)
 - **using-superpowers** - Introduction to the skills system
 

@@ -48,6 +48,10 @@ Always use superpowers:ui-skills for frontend development, before writing fronte
 
 To explore a web app or anything else seen in a browser, use superpowers:agent-browser. To verify a change works before calling it done, use superpowers:verification-using-playwright and state the testing credentials. Both add to superpowers:test-driven-development; neither replaces automated tests.
 
+## Project Rules & Learning
+
+When setting up a project or after solving a non-obvious bug, setup quirk, or user correction, invoke `setup-project-rules` to keep `GEMINI.md`, `AGENTS.md`, and `CLAUDE.md` created and updated with `## Project Rules` and `## Learnings`.
+
 ## Red Flags
 
 These thoughts mean STOP—you're rationalizing:
@@ -66,6 +70,7 @@ These thoughts mean STOP—you're rationalizing:
 | "I'll just do this one thing first" | Check BEFORE doing anything. |
 | "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
 | "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
+| "Updating one instruction file is enough" | Always use `setup-project-rules` to keep `GEMINI.md`, `AGENTS.md`, and `CLAUDE.md` in sync. |
 
 ## Platform Adaptation
 

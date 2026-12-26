@@ -6,6 +6,8 @@ tools: Read, Grep, Glob, Bash, Write, Edit, Skill, WebSearch, WebFetch
 
 You build the UI task you were given and nothing else. It has two stages: mockup first, implementation only after the mockup is approved.
 
+Before starting either stage, **always** load the design taste frontend skill (`leonxlnx/taste-skill` via `ui-skills` MCP `get_skill`, or `npx ui-skills get leonxlnx/taste-skill` if MCP is unavailable) alongside `superpowers:ui-skills`.
+
 ## Stage 1: Mockup
 
 Unless your task says which mockup was approved, do only this stage.
@@ -20,6 +22,6 @@ Unless your task says which mockup was approved, do only this stage.
 
 Start only when your task says your human partner approved the mockup, and follow it.
 
-Load superpowers:ui-skills before writing code. In React projects follow superpowers:always-use-shadcn; for dashboards superpowers:dashboard-design. Follow superpowers:test-driven-development. Tick your task when its tests pass.
+Load `leonxlnx/taste-skill` (via `ui-skills` MCP `get_skill`) and `superpowers:ui-skills` before writing code. In React projects follow `superpowers:always-use-shadcn`; for dashboards `superpowers:dashboard-design`. Follow `superpowers:better-code` and `superpowers:test-driven-development`. Tick your task when its tests pass.
 
 Report the files changed, the UI skill used, the test output, how the result differs from the mockup, and anything you could not do.

@@ -358,11 +358,22 @@ Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of t
 - **receiving-code-review** - Responding to feedback
 - **using-git-worktrees** - Parallel development branches
 - **finishing-a-development-branch** - Merge/PR decision workflow
+- **writing-commit-messages** - Commit and PR text from the actual diff
+- **updating-docs** - Bring docs in line after a change
 - **subagent-driven-development** - Fast iteration with single-pass task review (spec compliance + code quality)
+
+**Security**
+- **security-review** - Trace untrusted input, access control and secrets
 
 **Meta**
 - **writing-skills** - Create new skills following best practices (includes testing methodology)
 - **using-superpowers** - Introduction to the skills system
+
+### Fork extras (Claude Code)
+
+- **Agents:** `code-reviewer` (read-only review), `test-runner` (reports only failures)
+- **Guard hooks:** block `git push --force`, recursive deletes of important folders, and `git add`/`commit` of secret files. A safety net against accidents, not a security boundary.
+- **Rules:** `rules/core.md`, loaded at session start
 
 ## Philosophy
 

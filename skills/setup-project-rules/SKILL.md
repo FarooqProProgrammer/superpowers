@@ -1,6 +1,6 @@
 ---
 name: setup-project-rules
-description: Use when setting up project instruction files or persisting learned rules, conventions, and gotchas across GEMINI.md, AGENTS.md, and CLAUDE.md
+description: Use when a task finishes, when setting up project instruction files, or when persisting learned rules, conventions, and gotchas across GEMINI.md, AGENTS.md, and CLAUDE.md
 ---
 
 # Setup Project Rules
@@ -14,6 +14,7 @@ Ensure every project has **`GEMINI.md`**, **`AGENTS.md`**, and **`CLAUDE.md`** a
 ## When to Use
 
 **Use when:**
+- Finishing any implementation, fix, or setup task (always run before wrapping up)
 - Setting up or onboarding to a project (alongside `setup-project`)
 - The user corrects an agent mistake or establishes a project convention
 - Solving a non-obvious bug, environment quirk, or build/test gotcha that future sessions should remember
@@ -45,3 +46,4 @@ Update **`GEMINI.md`**, **`AGENTS.md`**, and **`CLAUDE.md`** together so none of
 | "Only `AGENTS.md` is needed; skip `GEMINI.md` and `CLAUDE.md`" | Always create and update all three: `GEMINI.md`, `AGENTS.md`, and `CLAUDE.md`. |
 | "I'll just rewrite the file cleanly" | Never overwrite existing rules or imports. Append or merge additively. |
 | "This fix was obvious, no need to record it" | If it wasted time or came from a user correction, add it to `## Learnings`. |
+| "Task is done, I can just reply now" | Always run `setup-project-rules` when a task finishes to sync `GEMINI.md`, `AGENTS.md`, and `CLAUDE.md`. |

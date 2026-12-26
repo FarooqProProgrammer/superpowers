@@ -50,7 +50,12 @@ To explore a web app or anything else seen in a browser, use superpowers:agent-b
 
 ## Project Rules & Learning
 
-When setting up a project or after solving a non-obvious bug, setup quirk, or user correction, invoke `setup-project-rules` to keep `GEMINI.md`, `AGENTS.md`, and `CLAUDE.md` created and updated with `## Project Rules` and `## Learnings`.
+1. **Before performing any task:** Always check/create project rules first (`GEMINI.md`, `AGENTS.md`, `CLAUDE.md` via `setup-project-rules`) if they are missing or if the task introduces a new rule/requirement.
+2. **When a task finishes or adds/updates anything:** Updating the rules in `GEMINI.md`, `AGENTS.md`, and `CLAUDE.md` is **mandatory** — record any new convention, change, setup quirk, or learning before wrapping up.
+
+## Documentation Lookup (Context7)
+
+When looking up library, framework, or SDK APIs and version-specific docs, **always** use the **Context7** MCP server before guessing from memory.
 
 ## Red Flags
 
@@ -70,7 +75,8 @@ These thoughts mean STOP—you're rationalizing:
 | "I'll just do this one thing first" | Check BEFORE doing anything. |
 | "This feels productive" | Undisciplined action wastes time. Skills prevent this. |
 | "I know what that means" | Knowing the concept ≠ using the skill. Invoke it. |
-| "Updating one instruction file is enough" | Always use `setup-project-rules` to keep `GEMINI.md`, `AGENTS.md`, and `CLAUDE.md` in sync. |
+| "Updating one instruction file is enough" | Always use `setup-project-rules` first and at task end to keep `GEMINI.md`, `AGENTS.md`, and `CLAUDE.md` created and synced. |
+| "I remember this library's API" | APIs change across versions. Query Context7 for up-to-date docs first. |
 
 ## Platform Adaptation
 

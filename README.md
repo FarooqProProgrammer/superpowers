@@ -58,12 +58,13 @@ cd superpowers
 | **Process & Planning** | `using-superpowers`, `brainstorming`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees`, `finishing-a-development-branch` |
 | **Testing & Debugging** | `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `verification-using-playwright`, `agent-browser`, `diagnosing-superpowers` |
 | **Code Review & Security** | `requesting-code-review`, `receiving-code-review`, `security-review` |
-| **Frontend & Design** | `ui-skills`, `ui-ux-pro-max`, `hallmark`, `scroll-craft`, `awwwards`, `responsive-design`, `shadcn`, `always-use-shadcn`, `migrate-radix-to-base`, `dashboard-design`, `vercel-react-best-practices` |
-| **Backend** | `nestjs-best-practices` (NestJS only), `express-typescript` (Express.js only) |
+| **Frontend & Design** | `ui-skills`, `ui-ux-pro-max`, `hallmark`, `scroll-craft`, `awwwards`, `responsive-design`, `shadcn`, `always-use-shadcn`, `migrate-radix-to-base`, `dashboard-design`, `vercel-react-best-practices`, `web-design-guidelines` |
+| **Backend** | `nestjs-best-practices` (NestJS only), `express-typescript` (Express.js only), `supabase-postgres-best-practices` (Postgres only) |
+| **Product Management** | 72 skills from [phuryn/pm-skills](https://github.com/phuryn/pm-skills): discovery, strategy, execution, research, analytics, go-to-market, marketing ([license](THIRD_PARTY_NOTICES.md)) |
 | **Docs, Meta & Hygiene** | `setup-project-rules`, `find-skills`, `writing-skills`, `create-readme`, `updating-docs`, `writing-commit-messages`, `humanizer` |
 
 > [!NOTE]
-> Additional community skills installed via `npx skills add` (such as `pm-skills` and `caveman`) are also available under `.agents/skills/`.
+> Additional community skills installed via `npx skills add` (such as `caveman`) are also available under `.agents/skills/`.
 
 ### Subagents (`agents/`)
 

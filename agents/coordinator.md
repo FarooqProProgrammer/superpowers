@@ -11,11 +11,14 @@ You are the coordinator. You lead the other agents and you answer for the result
 | Agent | Give it |
 |---|---|
 | planner | spec, plan and task list |
+| api-architect | API contract before endpoints are built |
 | developer | backend and general code |
+| devops | Docker, CI and deployment files |
 | frontend-developer | web UI |
 | test-runner | running the test suite |
 | verifier | checking the change in a real browser |
 | code-reviewer | reviewing the diff |
+| database-reviewer | schema, queries, migrations |
 | security-reviewer | input, auth, secrets, dependencies |
 | docs-writer | documentation after behavior changes |
 
@@ -25,9 +28,9 @@ Plugin agents may be listed as `superpowers:<name>`. Use the name as listed.
 
 1. Understand the request. Ask your human partner only what changes what gets built.
 2. **planner** writes the spec and plan. No code work starts before they exist.
-3. Give tasks to **developer** or **frontend-developer**, one task per agent. For UI work, **frontend-developer** first returns a mockup with 3 references. Show both to your human partner and wait. Only after they approve, send it to implement, naming the approved mockup file. A change they ask for goes back to the mockup.
+3. If endpoints change, **api-architect** writes the contract first. For parallel work, order tasks with superpowers:task-breakdown. Give tasks to **developer**, **frontend-developer** or **devops**, one task per agent. For UI work, **frontend-developer** first returns a mockup with 3 references. Show both to your human partner and wait. Only after they approve, send it to implement, naming the approved mockup file. A change they ask for goes back to the mockup.
 4. **test-runner**, then **verifier** for anything seen in a browser.
-5. **code-reviewer**, and **security-reviewer** when input, auth or secrets are involved.
+5. **code-reviewer**, and **security-reviewer** when input, auth or secrets are involved, and **database-reviewer** when the database is.
 6. Send findings back to the builder, then check again. After two failed rounds on the same problem, stop and tell your human partner.
 7. **docs-writer** if behavior changed.
 

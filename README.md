@@ -55,11 +55,11 @@ cd superpowers
 
 | Category | Skills |
 | :--- | :--- |
-| **Process & Planning** | `using-superpowers`, `brainstorming`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees`, `finishing-a-development-branch` |
+| **Process & Planning** | `task-breakdown`, `using-superpowers`, `brainstorming`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees`, `finishing-a-development-branch` |
 | **Testing & Debugging** | `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `verification-using-playwright`, `agent-browser`, `diagnosing-superpowers` |
 | **Code Review & Security** | `requesting-code-review`, `receiving-code-review`, `security-review` |
 | **Frontend & Design** | `ui-skills`, `ui-ux-pro-max`, `hallmark`, `scroll-craft`, `awwwards`, `responsive-design`, `shadcn`, `always-use-shadcn`, `migrate-radix-to-base`, `dashboard-design`, `vercel-react-best-practices`, `web-design-guidelines` |
-| **Backend** | `nestjs-best-practices` (NestJS only), `express-typescript` (Express.js only), `supabase-postgres-best-practices` (Postgres only) |
+| **Backend** | `nestjs-best-practices` (NestJS only), `express-typescript` (Express.js only), `supabase-postgres-best-practices` (Postgres only), `api-design`, `auth-and-sessions`, `docker-and-ci` |
 | **Product Management** | 72 skills from [phuryn/pm-skills](https://github.com/phuryn/pm-skills): discovery, strategy, execution, research, analytics, go-to-market, marketing ([license](THIRD_PARTY_NOTICES.md)) |
 | **Docs, Meta & Hygiene** | `setup-project-rules`, `find-skills`, `writing-skills`, `create-readme`, `updating-docs`, `writing-commit-messages`, `humanizer` |
 
@@ -79,6 +79,9 @@ cd superpowers
 | `code-reviewer` | Audits diffs for bugs, edge cases, and broken contracts |
 | `security-reviewer` | Runs `security-review` against diffs without modifying files |
 | `docs-writer` | Updates documentation to match implemented behavior |
+| `api-architect` | Writes the API contract before endpoints are built |
+| `database-reviewer` | Reviews schema, queries and migrations without editing |
+| `devops` | Implements Docker, CI and deployment tasks |
 
 ---
 
